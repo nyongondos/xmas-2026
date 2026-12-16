@@ -245,9 +245,33 @@ main{position:relative; z-index:2}
 .howto{list-style:none; margin:4px 0 18px; padding:0; display:grid; gap:8px; counter-reset:s}
 .howto li{display:grid; grid-template-columns:30px 1fr; gap:10px; align-items:start; font-size:16px; color:var(--ink-2); counter-increment:s}
 .howto li::before{content:counter(s); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--pine); color:var(--paper-2); font:700 14px/1 var(--font-small)}
-.sign{margin:22px 0 0; display:grid; gap:2px}
+.sign-row{margin:22px 0 0; display:flex; align-items:flex-end; justify-content:space-between; gap:12px}
+.sign{margin:0 0 6px; display:grid; gap:2px; min-width:0}
 .sign span{font:700 13.5px var(--font-small); color:var(--muted)}
 .sign b{font:800 clamp(1.5rem, 5vw, 2rem)/1.1 var(--font-display); color:var(--ink)}
+
+/* ---------- Santa with the sender's face ---------- */
+.santa{position:relative; flex:none; width:clamp(96px, 26vw, 136px); aspect-ratio:160/190; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.santa svg{display:block; width:100%; height:100%; overflow:visible}
+.santa-arm{transform-box:view-box; transform-origin:130px 160px}
+.santa-pom{transform-box:view-box; transform-origin:124px 38px}
+.santa-bubble{position:absolute; right:84%; top:2%; padding:7px 13px; border-radius:16px; background:var(--accent); color:var(--accent-ink);
+  font:800 15px/1 var(--font-display); white-space:nowrap; transform-origin:100% 80%; opacity:0; pointer-events:none}
+.santa-bubble::after{content:""; position:absolute; right:-6px; bottom:9px; border:7px solid transparent; border-left-color:var(--accent); border-right:0}
+html.js .santa{opacity:0}
+.tag.is-revealing .santa{animation:santaIn 760ms var(--ease-back) 2.9s both, santaBob 2.8s ease-in-out 3.7s infinite}
+.tag.is-revealing .santa-arm{animation:santaWave 1s ease-in-out 3.3s 3}
+.tag.is-revealing .santa-pom{animation:santaPom 1.6s ease-in-out 3.7s infinite}
+.tag.is-revealing .santa-bubble{animation:santaSay 3.4s var(--ease-out) 3.4s both}
+.santa.is-hoho .santa-arm{animation:santaWave2 1s ease-in-out 2}
+.santa.is-hoho .santa-bubble{animation:santaSay2 2.6s var(--ease-out) both}
+@keyframes santaIn{0%{opacity:0; transform:translateY(55%) scale(.4) rotate(12deg)}55%{opacity:1; transform:translateY(-10%) scale(1.06) rotate(-5deg)}100%{opacity:1; transform:none}}
+@keyframes santaBob{0%,100%{transform:none}50%{transform:translateY(-4px) rotate(-2deg)}}
+@keyframes santaPom{0%,100%{transform:none}50%{transform:rotate(9deg)}}
+@keyframes santaWave{0%,100%{transform:none}30%{transform:rotate(-20deg)}70%{transform:rotate(12deg)}}
+@keyframes santaWave2{0%,100%{transform:none}30%{transform:rotate(-20deg)}70%{transform:rotate(12deg)}}
+@keyframes santaSay{0%{opacity:0; transform:scale(.3)}12%{opacity:1; transform:scale(1.08)}20%,82%{opacity:1; transform:none}100%{opacity:0; transform:translateY(-6px)}}
+@keyframes santaSay2{0%{opacity:0; transform:scale(.3)}14%{opacity:1; transform:scale(1.08)}22%,80%{opacity:1; transform:none}100%{opacity:0; transform:translateY(-6px)}}
 .tag-actions{display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin-top:26px; padding-top:18px; border-top:1px solid var(--rule)}
 .stamp{
   position:absolute; right:14px; top:140px; width:150px; height:150px; pointer-events:none; opacity:0;
@@ -477,7 +501,38 @@ html:not(.js) .no-js-note{display:block}
           </ol>
           <p class="copy reveal" style="--i:6">Your bag stays neater, and there's more room left for souvenirs on the way home.</p>
           <p class="copy reveal" style="--i:7">Thanks for everything this year. I hope your holidays are restful. And in 2027, may every trip go smoothly and safely, with a bag that zips shut in one go.</p>
-          <div class="sign reveal" style="--i:8"><span>Warmest wishes,</span><b>Christopher Nathanael Amir</b></div>
+          <div class="sign-row reveal" style="--i:8">
+            <div class="sign"><span>Warmest wishes,</span><b>Christopher Nathanael Amir</b></div>
+            <button class="santa" id="santa" type="button" aria-label="Santa Christopher. Tap for a ho ho ho">
+              <span class="santa-bubble" aria-hidden="true">Ho ho ho!</span>
+              <svg viewBox="0 0 160 190" aria-hidden="true">
+                <g class="santa-arm">
+                  <path d="M116 158 Q136 140 141 113 L154 115 Q151 148 133 170 Z" fill="#c9212e"/>
+                  <ellipse cx="147.5" cy="113" rx="10" ry="5.5" fill="#ffffff" transform="rotate(8 147.5 113)"/>
+                  <path d="M140 100 q-3 -7 2 -10" fill="none" stroke="#9fbcb0" stroke-width="9" stroke-linecap="round"/>
+                  <circle cx="148" cy="101" r="10" fill="#9fbcb0"/>
+                  <circle cx="148" cy="101" r="9" fill="#ffffff"/>
+                  <path d="M140 100 q-3 -7 2 -10" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+                </g>
+                <path d="M20 190 C22 162 46 147 80 147 C114 147 138 162 140 190 Z" fill="#c9212e"/>
+                <path d="M30 190 C32 170 44 158 60 153" fill="none" stroke="#8e1520" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+                <rect x="73" y="150" width="14" height="40" rx="4" fill="#ffffff"/>
+                <g fill="#9fbcb0">
+                  <circle cx="38" cy="108" r="19"/><circle cx="44" cy="127" r="21"/><circle cx="58" cy="142" r="22"/>
+                  <circle cx="80" cy="149" r="23"/><circle cx="102" cy="142" r="22"/><circle cx="116" cy="127" r="21"/><circle cx="122" cy="108" r="19"/>
+                </g>
+                <g fill="#ffffff">
+                  <circle cx="38" cy="108" r="17"/><circle cx="44" cy="127" r="19"/><circle cx="58" cy="142" r="20"/>
+                  <circle cx="80" cy="149" r="21"/><circle cx="102" cy="142" r="20"/><circle cx="116" cy="127" r="19"/><circle cx="122" cy="108" r="17"/>
+                </g>
+                <image href="santa-face.webp" x="34" y="28" width="92" height="115.5" preserveAspectRatio="xMidYMid meet"/>
+                <path d="M34 40 Q42 4 82 3 Q118 4 136 36 L126 42 Q116 24 104 26 L124 40 Z" fill="#c9212e"/>
+                <path d="M46 34 Q58 12 84 9" fill="none" stroke="#e0505a" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                <rect x="28" y="31" width="104" height="21" rx="10.5" fill="#ffffff" stroke="#9fbcb0" stroke-width="2"/>
+                <g class="santa-pom"><circle cx="133" cy="44" r="9.5" fill="#ffffff" stroke="#9fbcb0" stroke-width="2"/></g>
+              </svg>
+            </button>
+          </div>
           <div class="tag-actions reveal" style="--i:9">
             <button class="btn btn-primary" id="ring" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
@@ -784,8 +839,23 @@ html:not(.js) .no-js-note{display:block}
   /* 3 · tag */
   const tag = $('#tag');
   $('#s-tag').addEventListener('enter', () => {
-    tag.classList.remove('is-revealing', 'is-stamped'); void tag.offsetWidth; tag.classList.add('is-revealing');
+    tag.classList.remove('is-revealing', 'is-stamped'); santa.classList.remove('is-hoho'); void tag.offsetWidth; tag.classList.add('is-revealing');
     setTimeout(Sound.chime, 300);
+    clearTimeout(santaT);
+    santaT = setTimeout(() => { if (current === $('#s-tag')) hoho(); }, reduced.matches ? 0 : 3400);
+  });
+
+  /* Santa (with Christopher's face) pops up beside the signature, waves and says ho ho ho */
+  const santa = $('#santa'); let santaT = 0;
+  function hoho() {
+    [220, 196, 174.6].forEach((f, i) => setTimeout(() => Sound.blip(f, .22, 'triangle', .16), i * 240));
+    [2637, 3136, 2637, 3136].forEach((f, i) => setTimeout(() => Sound.blip(f, .06, 'sine', .05), 760 + i * 70));
+    const r = santa.getBoundingClientRect();
+    FX.burst(r.left + r.width / 2, r.top + r.height * .25, 40, ['#ffffff', '#e6ac3d', '#c9212e', '#ffb38a'], 4, .08);
+  }
+  santa.addEventListener('click', () => {
+    santa.classList.remove('is-hoho'); void santa.offsetWidth; santa.classList.add('is-hoho');
+    hoho(); buzz(20);
   });
   $('#ring').addEventListener('click', () => {
     tag.classList.remove('is-stamped'); void tag.offsetWidth; tag.classList.add('is-stamped');
@@ -800,7 +870,7 @@ html:not(.js) .no-js-note{display:block}
   $('#again').addEventListener('click', reset);
 
   function reset() {
-    phase = 'pack'; packed = 0; zp = 0; lastTick = 0;
+    phase = 'pack'; packed = 0; zp = 0; lastTick = 0; clearTimeout(santaT);
     rollsG.innerHTML = ''; body.style.transition = 'none'; setBulge(1);
     requestAnimationFrame(() => { body.style.transition = ''; });
     wrap.classList.remove('is-closed', 'is-ready'); zip.style.display = ''; pull.disabled = false;
