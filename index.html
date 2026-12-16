@@ -496,7 +496,7 @@ html:not(.js) .no-js-note{display:block}
         </div>
       </article>
     </div>
-    <p class="foot">Made with love for everyone at Komisi Yudisial · Christmas 2026</p>
+    <p class="foot">Made with love for everyone at Komisi Yudisial · Christmas 2026<br><span style="font-weight:500">Music: “Joy to the World (Jazzy Blues)” by primalhousemusic, via Pixabay</span></p>
     <p class="sr" id="ringStatus" aria-live="polite"></p>
   </section>
 
@@ -532,10 +532,19 @@ html:not(.js) .no-js-note{display:block}
     let ctx = null, on = false;
     const btn = $('#sound'), label = $('#soundLabel');
     const ensure = () => { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; };
-    btn.addEventListener('click', () => {
-      on = !on; btn.setAttribute('aria-pressed', String(on)); label.textContent = on ? 'Sound on' : 'Sound off';
-      if (on && ensure()) blip(660, .08);
-    });
+    /* background music: Joy to the World (Jazzy Blues), primalhousemusic via Pixabay, Pixabay Content License */
+    const music = new Audio('music.mp3'); music.loop = true; music.preload = 'none'; music.volume = 0;
+    let fadeT = 0;
+    const fade = (to, ms = 900) => {
+      clearInterval(fadeT); const from = music.volume, t0 = performance.now();
+      fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); music.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); if (to === 0) music.pause(); } }, 40);
+    };
+    const playMusic = () => { const pr = music.play(); if (pr && pr.catch) pr.catch(() => {}); fade(.55); };
+    function set(v) {
+      on = v; btn.setAttribute('aria-pressed', String(on)); label.textContent = on ? 'Sound on' : 'Sound off';
+      if (on) { ensure(); playMusic(); } else fade(0, 400);
+    }
+    btn.addEventListener('click', () => { set(!on); if (on) blip(660, .08); });
     const noise = (dur) => { const b = ctx.createBuffer(1, Math.max(1, ctx.sampleRate * dur), ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; };
     function blip(f = 520, dur = .1, type = 'sine', vol = .14) {
       if (!on || !ensure()) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
@@ -558,7 +567,7 @@ html:not(.js) .no-js-note{display:block}
       f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
       s.connect(f).connect(g).connect(ctx.destination); s.start(t);
     }
-    return { blip, zip, thump, chime, pop };
+    return { blip, zip, thump, chime, pop, set, get on() { return on; } };
   })();
 
   /* ---------- snow ---------- */
@@ -623,7 +632,7 @@ html:not(.js) .no-js-note{display:block}
   /* 1 · check in */
   $('#checkin').addEventListener('click', () => {
     const pass = $('#pass'); if (pass.classList.contains('is-torn')) return;
-    pass.classList.add('is-torn'); Sound.zip(.2); setTimeout(() => Sound.zip(.5), 90); setTimeout(() => Sound.zip(.8), 180); buzz(15);
+    pass.classList.add('is-torn'); if (!Sound.on) Sound.set(true); Sound.zip(.2); setTimeout(() => Sound.zip(.5), 90); setTimeout(() => Sound.zip(.8), 180); buzz(15);
     setTimeout(() => go('#s-pack'), reduced.matches ? 0 : 640);
   });
 
