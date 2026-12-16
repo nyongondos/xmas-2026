@@ -318,6 +318,25 @@ html:not(.js) .no-js-note{display:block}
   .tag-body{padding:72px 46px 38px}
   .stamp{right:28px; top:150px; width:170px; height:170px}
 }
+/* fit each scene to the screen on laptops and desktops (JS sets --fit per scene) */
+@media (min-width:760px){
+  .js .scene{zoom:var(--fit, 1); min-height:calc(100svh / var(--fit, 1)); padding-top:84px; padding-bottom:28px}
+  .js .scene.is-measuring{min-height:0!important}
+  .js .scene.is-measuring .next{display:inline-flex}
+}
+/* landscape luggage tag: two columns so the whole message fits one screen */
+@media (min-width:1000px){
+  .tag-wrap{padding-top:30px}
+  .tag{max-width:1020px}
+  .tag-body{padding:66px 52px 32px; clip-path:polygon(12% 0, 88% 0, 100% 12%, 100% 100%, 0 100%, 0 12%)}
+  .tag-body::before{clip-path:polygon(12% 0, 88% 0, 100% 12%, 100% 100%, 0 100%, 0 12%)}
+  .tag-cols{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start}
+  .tag-col + .tag-col{margin-top:26px; padding-left:40px; margin-left:40px; border-left:1px dashed var(--rule)}
+  .tag-col + .tag-col p.copy:first-child{margin-top:0}
+  .tag .howto{margin-bottom:0}
+  .tag-col .sign b{font-size:1.7rem}
+  .stamp{right:36px; top:96px; width:150px; height:150px}
+}
 @media (min-width:1100px){
   #s-pass{grid-template-columns:minmax(0,5fr) minmax(0,8fr); align-items:center; gap:56px}
   #s-pass .no-js-note{grid-column:1 / -1}
@@ -489,6 +508,8 @@ html:not(.js) .no-js-note{display:block}
         <div class="tag-body">
           <span class="tag-hole" aria-hidden="true"></span>
           <div class="tag-meta reveal" style="--i:0"><span>Baggage tag · KY 1225</span><span>To: <span class="js-name">You</span></span></div>
+          <div class="tag-cols">
+          <div class="tag-col">
           <h2 id="h-tag" class="reveal" style="--i:1" tabindex="-1">Merry Christmas</h2>
           <p class="h-sub reveal" style="--i:2">and a Happy New Year 2027</p>
           <div class="rule-gold reveal" style="--i:3"></div>
@@ -499,6 +520,8 @@ html:not(.js) .no-js-note{display:block}
             <li>Zip the main zipper closed around the top.</li>
             <li>Then tug the second zipper and watch the extra air squeeze out.</li>
           </ol>
+          </div>
+          <div class="tag-col">
           <p class="copy reveal" style="--i:6">Your bag stays neater, and there's more room left for souvenirs on the way home.</p>
           <p class="copy reveal" style="--i:7">Thanks for everything this year. I hope your holidays are restful. And in 2027, may every trip go smoothly and safely, with a bag that zips shut in one go.</p>
           <div class="sign-row reveal" style="--i:8">
@@ -539,6 +562,8 @@ html:not(.js) .no-js-note{display:block}
               Ring in 2027
             </button>
             <button class="btn btn-plain" id="again" type="button">Play again</button>
+          </div>
+          </div>
           </div>
           <svg class="stamp" viewBox="0 0 170 170" aria-hidden="true">
             <defs><path id="ringText" d="M85 85 m-62 0 a62 62 0 1 1 124 0 a62 62 0 1 1 -124 0"/></defs>
@@ -670,12 +695,24 @@ html:not(.js) .no-js-note{display:block}
 
   /* ---------- scenes ---------- */
   let current = $('#s-pass');
+  /* shrink the active scene just enough to fit the window on laptops/desktops (no scrolling or manual zoom-out) */
+  function fit(scene = current) {
+    if (innerWidth < 760) { scene.style.removeProperty('--fit'); return; }
+    scene.style.setProperty('--fit', 1); scene.classList.add('is-measuring');
+    const h = scene.getBoundingClientRect().height;
+    scene.classList.remove('is-measuring');
+    scene.style.setProperty('--fit', (Math.floor(Math.max(.5, Math.min(1, (innerHeight - 6) / h)) * 1000) / 1000).toFixed(3));
+  }
+  let fitT = 0;
+  addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => fit(), 120); });
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fit());
   function go(id) {
     const next = $(id); if (!next || next === current) return;
     const prev = current; current = next;
     const show = () => {
       prev.classList.remove('is-active', 'is-leaving');
-      next.classList.add('is-active');
+      next.classList.add('is-active'); fit(next);
       scrollTo({ top: 0, behavior: 'auto' });
       const h = next.querySelector('h1,h2'); h && h.focus({ preventScroll: true });
       next.dispatchEvent(new CustomEvent('enter'));
